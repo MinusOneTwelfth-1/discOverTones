@@ -1,2 +1,16 @@
 # discOverTones
 Practice picking out overtones (harmonics) from a composite sound. Useful skill not only for overtone singing but also for flute, ultrabass etc.
+
+Select a note from the dropdown. Choose flat / sharp if you want. Or adjust its frequency using the slider.
+
+Adjust the level of the fundamental and harmonics (up to 3rd in this version).
+
+Click Play. Try to pick out the individual harmonic components. Vary one of the levels and try to hear which tone changes, and try to "hold on to it" in your mind. Maybe start with just the fundamental and the 2nd, setting 3 and 4 levels to zero.
+
+Auto "Ping" feature: Each tone will be "pinged" for about 0.5 seconds, then a gap, then the next note will be pinged. The dB slider controls the amount of volume change on each ping. Choose which harmonic(s) you want to ping. 
+
+Do your best to focus on the pinged note. As you get better, try to keep hearing 2 tones distinctly. And so on and so forth.
+
+Increase one note (harmonic) strength in order to make it easier. As confidence grows, try to hear it at a lower level. Try not to get distracted by other harmonics getting pinged.
+
+Happy discOvering!
