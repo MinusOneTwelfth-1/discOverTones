@@ -7,7 +7,7 @@ Adjust the level of the fundamental and harmonics (up to 3rd in this version).
 
 Click Play. Try to pick out the individual harmonic components. Vary one of the levels and try to hear which tone changes, and try to "hold on to it" in your mind. Maybe start with just the fundamental and the 2nd, setting 3 and 4 levels to zero.
 
-Auto "Ping" feature: Each tone will be "pinged" for about 0.5 seconds, then a gap, then the next note will be pinged. The dB slider controls the amount of volume change on each ping. Choose which harmonic(s) you want to ping. 
+Auto "Ping" feature: Each tone will be "pinged" for about 0.5 seconds, then a gap, then the next note will be pinged. The dB slider controls the amount of volume change on each ping. Choose which harmonic(s) you want to ping. Start with a ping of 0.5 seconds and a 2.5 second gap.
 
 Do your best to focus on the pinged note. As you get better, try to keep hearing 2 tones distinctly. And so on and so forth.
 
