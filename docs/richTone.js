@@ -19,6 +19,7 @@ const harmonicSliders = [
 let audioContext = null;
 let masterGain = null;
 let oscillator = null;
+let pingBeatOscillator = null;
 let pingTimer = null;
 let gapTimer = null;
 let edgeFadeTimer = null;
@@ -96,6 +97,17 @@ async function startTone() {
   oscillator.setPeriodicWave(createPeriodicWave());
   oscillator.connect(masterGain);
   oscillator.start();
+
+  // Note to Copilot: Manually added by me ... :-
+  // experimental feature to produce a pulsation effect by adding a second oscillator with a slightly different frequency
+  pingBeatOscillator = audioContext.createOscillator();
+  pingBeatOscillator.frequency.value = oscillator.frequency.value + 4; // Set the frequency for the ping beat oscillator
+  pingBeatOscillator.amplitude = 0.1; // Set the amplitude for the ping beat oscillator
+  pingBeatOscillator.connect(masterGain);
+  pingBeatOscillator.start();
+  // copilot: i may ask you to jump this oscillator to the pinged harmonic during the ping cycle.
+  // and add a beat depth control to the UI to control the amplitude of this second oscillator.
+  // Manual addition ends
 
   playStopButton.textContent = "Stop";
   playStopButton.classList.add("is-playing");

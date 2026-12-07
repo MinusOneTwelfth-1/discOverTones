@@ -1,0 +1,17 @@
+                    ┌─────────────────────────────┐
+harmonicSliders ───►│ getHarmonicValues()         │
+pingDelta, pingIndex│          │                  │
+                    │          ▼                  │
+                    │ createPeriodicWave()        │
+                    └──────────┬──────────────────┘
+                               │ PeriodicWave
+                               ▼
+frequencySlider ────────► oscillator ────────► masterGain ────────► audioContext.destination
+fineFrequency ──────────►   .frequency          .gain                 (speakers/output)
+noteDropdown ───────────►   .setPeriodicWave()
+sharpCheckbox ──────────►
+flatCheckbox ───────────►
+octaveDropdown ─────────►
+
+volumeSlider ─────────────────────────────────► masterGain.gain
+ping controls ─────────────────────────────────► ping timing / pingIndex
