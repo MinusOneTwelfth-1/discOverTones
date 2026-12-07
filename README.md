@@ -1,7 +1,7 @@
 # discOverTones
 Practice picking out overtones (harmonics) from a composite sound. Useful skill not only for overtone singing but also for flute, ultrabass etc.
 
-Select a note from the dropdown. Choose flat / sharp if you want. Or adjust its frequency using the slider.
+Select a note and octave number from the dropdowns. Choose flat / sharp if you want. Or adjust its frequency using the slider.
 
 Adjust the level of the fundamental and harmonics (up to 3rd in this version).
 
