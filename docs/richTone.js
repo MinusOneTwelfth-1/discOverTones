@@ -100,11 +100,15 @@ async function startTone() {
 
   // Note to Copilot: Manually added by me ... :-
   // experimental feature to produce a pulsation effect by adding a second oscillator with a slightly different frequency
+  
+  /*
   pingBeatOscillator = audioContext.createOscillator();
   pingBeatOscillator.frequency.value = oscillator.frequency.value + 4; // Set the frequency for the ping beat oscillator
   pingBeatOscillator.amplitude = 0.1; // Set the amplitude for the ping beat oscillator
   pingBeatOscillator.connect(masterGain);
   pingBeatOscillator.start();
+  /*
+  
   // copilot: i may ask you to jump this oscillator to the pinged harmonic during the ping cycle.
   // and add a beat depth control to the UI to control the amplitude of this second oscillator.
   // Manual addition ends
