@@ -107,7 +107,7 @@ async function startTone() {
   pingBeatOscillator.amplitude = 0.1; // Set the amplitude for the ping beat oscillator
   pingBeatOscillator.connect(masterGain);
   pingBeatOscillator.start();
-  /*
+  */
   
   // copilot: i may ask you to jump this oscillator to the pinged harmonic during the ping cycle.
   // and add a beat depth control to the UI to control the amplitude of this second oscillator.
