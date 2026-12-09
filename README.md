@@ -14,3 +14,5 @@ Do your best to focus on the pinged note. As you get better, try to keep hearing
 Increase one note (harmonic) strength in order to make it easier. As confidence grows, try to hear it at a lower level. Try not to get distracted by other harmonics getting pinged.
 
 Happy discOvering!
+
+https://minusonetwelfth-1.github.io/discOverTones/discOverTones.html
