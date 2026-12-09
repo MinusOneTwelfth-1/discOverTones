@@ -15,4 +15,4 @@ Increase one note (harmonic) strength in order to make it easier. As confidence 
 
 Happy discOvering!
 
-https://minusonetwelfth-1.github.io/discOverTones/discOverTones.html
+[https://minusonetwelfth-1.github.io/discOverTones/discOverTones.html](https://minusonetwelfth-1.github.io/discOverTones/discOverTones.html)
