@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>discOverTones</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      font-family: system-ui, sans-serif;
+      color: #202735;
+      background: #f3f6fa;
+    }
+
+    main {
+      display: grid;
+      justify-items: center;
+      gap: 1.5rem;
+    }
+
+    .control-box {
+      width: 90%;
+      padding: 1.5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 4px 14px rgb(15 23 42 / 8%);
+    }
+
+    h1,
+    h2 {
+      margin: 0 0 1.25rem;
+      text-align: center;
+    }
+
+    .slider-control {
+      margin: 1.25rem 0;
+      text-align: center;
+    }
+
+    .slider-control > label {
+      display: block;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    input[type="range"] {
+      width: 90%;
+      accent-color: #4263eb;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+    }
+
+    input[type="number"] {
+      width: 6rem;
+      padding: 0.45rem;
+      border: 1px solid #aeb9c8;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    output {
+      display: inline-block;
+      min-width: 4rem;
+      margin-top: 0.5rem;
+      color: #526174;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .transport-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .transport-volume {
+      width: 90%;
+      text-align: center;
+    }
+
+    .transport-volume label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    #play-stop {
+      min-width: 8rem;
+      padding: 0.75rem 1.25rem;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #4263eb;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #play-stop:hover {
+      background: #3451c9;
+    }
+
+    #play-stop.is-playing {
+      background: #c92a2a;
+    }
+
+    #play-stop.is-playing:hover {
+      background: #a61e1e;
+    }
+
+    #volume {
+      width: 100%;
+    }
+
+    .note-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .note-control label {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    #fundamental-note,
+    #fundamental-octave {
+      min-width: 5rem;
+      padding: 0.45rem;
+      border: 1px solid #aeb9c8;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .alteration-control {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 0;
+    }
+
+    .alteration-control label {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .ping-controls {
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    .ping-control {
+      display: grid;
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .ping-control label {
+      font-weight: 600;
+    }
+
+    .ping-control input {
+      width: 6rem;
+      padding: 0.45rem;
+      border: 1px solid #aeb9c8;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    #ping-toggle {
+      min-width: 8rem;
+      padding: 0.75rem 1.25rem;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #4263eb;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #ping-toggle.is-pinging {
+      background: #c92a2a;
+    }
+
+    .slider-control.ping-active {
+      border-radius: 8px;
+      outline: 3px solid #4263eb;
+      background: #edf2ff;
+    }
+
+    .ping-harmonics {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .ping-harmonics label {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="control-box transport-box" aria-label="Playback controls">
+      <button id="play-stop" type="button">Play</button>
+
+      <div class="transport-volume">
+        <label for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="0.12" aria-label="Master volume control">
+        <output id="volume-value" for="volume">0.12</output>
+      </div>
+    </section>
+
+    <section class="control-box" aria-labelledby="fundamental-heading">
+      <h1 id="fundamental-heading">Fundamental</h1>
+
+      <div class="note-control">
+        <label for="fundamental-note">Select Note</label>
+        <select id="fundamental-note" aria-label="Select musical note for fundamental frequency">
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+          <option value="E" selected>E</option>
+          <option value="F">F</option>
+          <option value="G">G</option>
+        </select>
+        <select id="fundamental-octave" aria-label="Select octave for fundamental frequency">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+        </select>
+        <div class="alteration-control">
+          <label for="note-sharp">
+            <input id="note-sharp" type="checkbox">
+            Sharp
+          </label>
+          <label for="note-flat">
+            <input id="note-flat" type="checkbox">
+            Flat
+          </label>
+        </div>
+      </div>
+
+      <div class="slider-control">
+        <label for="fundamental">Frequency</label>
+        <div class="slider-row">
+          <input
+            id="fine-frequency"
+            type="number"
+            min="50"
+            max="1000"
+            step="0.1"
+            value="329.6"
+            aria-label="Fine frequency adjustment, step 0.1"
+          >
+          <input
+            id="fundamental"
+            type="range"
+            min="50"
+            max="1000"
+            step="1"
+            value="329.6"
+          >
+        </div>
+        <output id="fundamental-value" for="fundamental">329.6 Hz</output>
+      </div>
+    </section>
+
+    <section class="control-box" aria-labelledby="amplitudes-heading">
+      <h2 id="amplitudes-heading">Harmonic Amplitudes</h2>
+
+      <div class="slider-control">
+        <label for="amp-fundamental">Fundamental</label>
+        <input id="amp-fundamental" type="range" min="0" max="1" step="0.01" value="1">
+        <output for="amp-fundamental">1.00</output>
+      </div>
+
+      <div class="slider-control">
+        <label for="amp-first">2nd</label>
+        <input id="amp-first" type="range" min="0" max="1" step="0.01" value="0.5">
+        <output for="amp-first">0.50</output>
+      </div>
+
+      <div class="slider-control">
+        <label for="amp-second">3rd</label>
+        <input id="amp-second" type="range" min="0" max="1" step="0.01" value="0.25">
+        <output for="amp-second">0.25</output>
+      </div>
+
+      <div class="slider-control">
+        <label for="amp-third">4th</label>
+        <input id="amp-third" type="range" min="0" max="1" step="0.01" value="0.1">
+        <output for="amp-third">0.10</output>
+      </div>
+    </section>
+
+    <section class="control-box" aria-labelledby="ping-heading">
+      <h2 id="ping-heading">Harmonic Ping</h2>
+      <div class="ping-controls">
+        <button id="ping-toggle" type="button">Start Ping</button>
+        <div class="ping-control">
+          <label for="ping-duration">Ping Duration (ms)</label>
+          <input id="ping-duration" type="number" min="50" max="5000" step="50" value="500">
+        </div>
+        <div class="ping-control">
+          <label for="ping-gap">Gap (ms)</label>
+          <input id="ping-gap" type="number" min="0" max="5000" step="50" value="2500">
+        </div>
+        <div class="ping-control">
+          <label for="ping-delta">Ping Delta (dB)</label>
+          <input id="ping-delta" type="range" min="1" max="6" step="0.1" value="2">
+          <output id="ping-delta-value" for="ping-delta">+6.0 dB</output>
+        </div>
+        <output id="ping-status">Ready</output>
+      </div>
+
+      <div class="ping-harmonics" aria-label="Select harmonics to ping">
+        <label><input class="ping-harmonic" type="checkbox" value="0" checked> Fundamental</label>
+        <label><input class="ping-harmonic" type="checkbox" value="1"> 2nd</label>
+        <label><input class="ping-harmonic" type="checkbox" value="2"> 3rd</label>
+        <label><input class="ping-harmonic" type="checkbox" value="3"> 4th</label>
+      </div>
+    </section>
+  </main>
+
+  <script src="richTone.js"></script>
+</body>
+</html>

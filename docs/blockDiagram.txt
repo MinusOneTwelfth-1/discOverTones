@@ -1,17 +1,54 @@
-                    ┌─────────────────────────────┐
-harmonicSliders ───►│ getHarmonicValues()         │
-pingDelta, pingIndex│          │                  │
-                    │          ▼                  │
-                    │ createPeriodicWave()        │
-                    └──────────┬──────────────────┘
-                               │ PeriodicWave
-                               ▼
-frequencySlider ────────► oscillator ────────► masterGain ────────► audioContext.destination
-fineFrequency ──────────►   .frequency          .gain                 (speakers/output)
-noteDropdown ───────────►   .setPeriodicWave()
-sharpCheckbox ──────────►
-flatCheckbox ───────────►
-octaveDropdown ─────────►
+V2 AUDIO AND CONTROL FLOW
+=========================
 
-volumeSlider ─────────────────────────────────► masterGain.gain
-ping controls ─────────────────────────────────► ping timing / pingIndex
+FREQUENCY CONTROL
+-----------------
+frequencySlider, fineFrequency,
+noteDropdown, sharpCheckbox, flatCheckbox,
+octaveDropdown
+             |
+             v
+      updateFrequency(f)
+             |
+             +---- oscillator[0].frequency = 1 * f
+             +---- oscillator[1].frequency = 2 * f
+             +---- oscillator[2].frequency = 3 * f
+             +---- oscillator[3].frequency = 4 * f
+             +---- oscillator[4].frequency = 5 * f
+
+AUDIO SIGNAL PATHS
+------------------
+amp-fundamental ----> gain[0].gain <---- oscillator[0] (sine, f)
+amp-first ----------> gain[1].gain <---- oscillator[1] (sine, 2f)
+amp-second ---------> gain[2].gain <---- oscillator[2] (sine, 3f)
+amp-third ----------> gain[3].gain <---- oscillator[3] (sine, 4f)
+amp-fourth ---------> gain[4].gain <---- oscillator[4] (sine, 5f)
+                             |
+                             v
+                        masterGain ------> audioContext.destination
+                             ^
+                             |
+volumeSlider -------> masterGain.gain
+
+HARMONIC PING
+-------------
+pingToggle + checked ping-harmonic boxes
+             |
+             v
+      runPingCycle() <------ pingDuration, pingGap
+             |
+             +---- selects one checked harmonic in sequence
+             |
+             v
+      selected gain[n].gain
+             ^
+             +---- pingDelta (dB boost)
+             |
+             +---- tremolo-db, tremolo-hz
+                    -> createTremoloCurve() when depth > 0
+                    -> symmetric dB swing, held through the 0.2 s rise
+                    -> tremolo depth follows the ping decay
+
+Ping gain envelope: 0.2 s linear rise, then exponential return to the
+harmonic slider value. At ping end, all gains are restored to their slider
+values; pingGap elapses before the next selected harmonic is pinged.
