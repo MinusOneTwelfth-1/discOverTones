@@ -33,6 +33,7 @@ let masterGain = null;
 let oscillators = [];
 let harmonicGains = [];
 let pingTimer = null;
+let highlightTimer = null;
 let pingActive = false;
 let pingSequenceIndex = 0;
 
@@ -167,6 +168,10 @@ function stopPing() {
     clearTimeout(pingTimer);
     pingTimer = null;
   }
+  if (highlightTimer !== null) {
+    clearTimeout(highlightTimer);
+    highlightTimer = null;
+  }
 
   pingActive = false;
   pingSequenceIndex = 0;
@@ -189,23 +194,26 @@ function runPingCycle() {
   const index = selectedIndices[pingSequenceIndex];
   pingSequenceIndex = (pingSequenceIndex + 1) % selectedIndices.length;
   const durationMs = readBoundedInteger(pingDuration);
-  const gapMs = readBoundedInteger(pingGap);
+  const requestedGapMs = readBoundedInteger(pingGap);
+  const minimumGapMs = -Math.floor(durationMs * 0.75);
+  const gapMs = Math.max(minimumGapMs, requestedGapMs);
+  const intervalMs = durationMs + gapMs;
+  pingGap.value = String(gapMs);
 
+  if (highlightTimer !== null) clearTimeout(highlightTimer);
   clearPingHighlight();
   harmonicSliders[index].parentElement.classList.add("ping-active");
   applyPing(index, durationMs / 1000);
 
+  highlightTimer = setTimeout(() => {
+    highlightTimer = null;
+    if (pingActive) clearPingHighlight();
+  }, durationMs);
+
   pingTimer = setTimeout(() => {
     pingTimer = null;
-    if (!pingActive) return;
-
-    restoreHarmonicGains();
-    clearPingHighlight();
-    pingTimer = setTimeout(() => {
-      pingTimer = null;
-      runPingCycle();
-    }, gapMs);
-  }, durationMs);
+    runPingCycle();
+  }, intervalMs);
 }
 
 function stopTone() {

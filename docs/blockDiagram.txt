@@ -35,9 +35,11 @@ HARMONIC PING
 pingToggle + checked ping-harmonic boxes
              |
              v
-      runPingCycle() <------ pingDuration, pingGap
+      runPingCycle() <------ pingDuration, signed pingGap
              |
              +---- selects one checked harmonic in sequence
+             +---- negative pingGap is capped at 75% of pingDuration
+             +---- next start after pingDuration + pingGap
              |
              v
       selected gain[n].gain
@@ -50,5 +52,6 @@ pingToggle + checked ping-harmonic boxes
                     -> tremolo depth follows the ping decay
 
 Ping gain envelope: 0.2 s linear rise, then exponential return to the
-harmonic slider value. At ping end, all gains are restored to their slider
-values; pingGap elapses before the next selected harmonic is pinged.
+harmonic slider value. A positive pingGap waits after the ping; a negative
+pingGap starts the next selected harmonic before the current one has returned
+to steady state. Each pinged gain returns to its slider value independently.
