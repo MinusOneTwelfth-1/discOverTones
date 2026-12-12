@@ -18,6 +18,14 @@ const tremoloDbValue = document.querySelector("#tremolo-db-value");
 const tremoloHz = document.querySelector("#tremolo-hz");
 const tremoloHzValue = document.querySelector("#tremolo-hz-value");
 const pingHarmonicCheckboxes = [...document.querySelectorAll(".ping-harmonic")];
+const melodyPlayStopButton = document.querySelector("#melody-play-stop");
+const melodyLoopCheckbox = document.querySelector("#melody-loop");
+const melodyBpmSlider = document.querySelector("#melody-bpm");
+const melodyBpmNumber = document.querySelector("#melody-bpm-number");
+const melodyBpmOutput = document.querySelector("#melody-bpm-value");
+const melodyVolumeSlider = document.querySelector("#melody-volume");
+const melodyVolumeOutput = document.querySelector("#melody-volume-value");
+const melodyStatus = document.querySelector("#melody-status");
 
 
 const harmonicSliders = [
@@ -30,14 +38,187 @@ const harmonicSliders = [
 
 let audioContext = null;
 let masterGain = null;
+let melodyMasterGain = null;
 let oscillators = [];
 let harmonicGains = [];
+let melodyVoices = [];
 let pingTimer = null;
 let highlightTimer = null;
+let melodyFinishTimer = null;
 let pingActive = false;
+let melodyPlaying = false;
+let melodyTempoBpm = 120;
 let pingSequenceIndex = 0;
 
 const pingRiseSeconds = 0.2;
+const melodySwaraSemitones = { Sa: 0, Re: 2, Ga: 4, Ma: 5, Pa: 7, Dha: 9, Ni: 11 };
+const melodyHarmonicLevels = [1, 10 ** (-6 / 20), 10 ** (-12 / 20)];
+const melodyHarmonicLevelSum = melodyHarmonicLevels.reduce((sum, level) => sum + level, 0);
+
+function readMelodyNotes() {
+  const slotCount = document.querySelectorAll("#melody-grid thead tr:nth-child(2) th").length;
+  if (slotCount === 0) {
+    throw new Error("The melody grid has no note slots.");
+  }
+
+  const notes = Array(slotCount).fill(null);
+  const accidentalsBySwara = new Map();
+  document.querySelectorAll('.accidental-button[aria-pressed="true"]').forEach((button) => {
+    const swara = button.dataset.swara;
+    const accidental = button.dataset.accidental;
+    const existingAccidental = accidentalsBySwara.get(swara);
+    if (existingAccidental && existingAccidental !== accidental) {
+      throw new Error(`The ${swara} rows have conflicting accidentals.`);
+    }
+    accidentalsBySwara.set(swara, accidental);
+  });
+
+  document.querySelectorAll("#melody-grid tbody tr").forEach((row) => {
+    const match = /^(Sa|Re|Ga|Ma|Pa|Dha|Ni)(\d+)$/.exec(row.querySelector(".swara-name").textContent);
+    if (!match) {
+      throw new Error("The melody grid contains an unsupported pitch label.");
+    }
+
+    const [, swara, octaveText] = match;
+    const octave = Number(octaveText);
+    const saOctave = swara === "Dha" || swara === "Ni" ? octave - 1 : octave;
+    const accidental = accidentalsBySwara.get(swara);
+    const alteration = accidental === "sharp" ? 1 : accidental === "flat" ? -1 : 0;
+    const midi = 64 + (saOctave - 4) * 12 + melodySwaraSemitones[swara] + alteration;
+    const frequency = 440 * 2 ** ((midi - 69) / 12);
+
+    row.querySelectorAll('.note-cell[aria-pressed="true"]').forEach((button) => {
+      const step = Number(button.dataset.step);
+      if (!Number.isInteger(step) || step < 0 || step >= slotCount || notes[step] !== null) {
+        throw new Error("The melody grid contains an invalid or overlapping note.");
+      }
+      notes[step] = frequency;
+    });
+  });
+
+  return notes;
+}
+
+function updateMelodyTempo(value) {
+  const enteredTempo = Number(value);
+  if (!Number.isFinite(enteredTempo)) return;
+
+  const minimumTempo = Number(melodyBpmSlider.min);
+  const maximumTempo = Number(melodyBpmSlider.max);
+  melodyTempoBpm = Math.round(Math.min(maximumTempo, Math.max(minimumTempo, enteredTempo)));
+  melodyBpmSlider.value = String(melodyTempoBpm);
+  melodyBpmNumber.value = String(melodyTempoBpm);
+  melodyBpmOutput.value = `${melodyTempoBpm} BPM`;
+
+  if (melodyPlaying) {
+    melodyStatus.textContent = melodyLoopCheckbox.checked
+      ? "Tempo changes apply on the next loop."
+      : "Tempo changes apply the next time playback starts.";
+  }
+}
+
+function resetMelodyPlayback(stopVoices) {
+  if (melodyFinishTimer !== null) {
+    clearTimeout(melodyFinishTimer);
+    melodyFinishTimer = null;
+  }
+
+  melodyVoices.forEach(({ oscillator, gain }) => {
+    if (stopVoices) oscillator.stop();
+    oscillator.disconnect();
+    gain.disconnect();
+  });
+  melodyVoices = [];
+
+  if (melodyMasterGain) {
+    melodyMasterGain.disconnect();
+    melodyMasterGain = null;
+  }
+
+  melodyPlaying = false;
+  melodyPlayStopButton.textContent = "Start";
+  melodyPlayStopButton.classList.remove("is-playing");
+  melodyPlayStopButton.setAttribute("aria-pressed", "false");
+}
+
+function completeMelodyCycle() {
+  melodyFinishTimer = null;
+  const shouldLoop = melodyPlaying && melodyLoopCheckbox.checked;
+  resetMelodyPlayback(false);
+  if (!shouldLoop) return;
+
+  melodyPlayStopButton.disabled = true;
+  startMelodyPlayback()
+    .catch((error) => {
+      melodyStatus.textContent = `Unable to continue melody loop: ${error.message}`;
+      console.error("Unable to continue melody loop.", error);
+    })
+    .finally(() => {
+      melodyPlayStopButton.disabled = false;
+    });
+}
+
+async function startMelodyPlayback() {
+  try {
+    if (!audioContext) {
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) {
+        throw new Error("Web Audio API is not supported in this browser.");
+      }
+      audioContext = new AudioContextConstructor();
+    }
+    await audioContext.resume();
+
+    const notes = readMelodyNotes();
+    const noteDuration = 60 / melodyTempoBpm / 4;
+    const startTime = audioContext.currentTime + 0.05;
+    const attackRelease = Math.min(0.005, noteDuration / 4);
+
+    melodyMasterGain = audioContext.createGain();
+    melodyMasterGain.gain.value = Number(melodyVolumeSlider.value);
+    melodyMasterGain.connect(audioContext.destination);
+
+    notes.forEach((frequency, step) => {
+      if (frequency === null) return;
+
+      const noteStart = startTime + step * noteDuration;
+      const noteEnd = noteStart + noteDuration;
+      melodyHarmonicLevels.forEach((level, harmonicIndex) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const voice = { oscillator, gain };
+        const harmonicLevel = level / melodyHarmonicLevelSum;
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency * (harmonicIndex + 1);
+        gain.gain.setValueAtTime(0, noteStart);
+        gain.gain.linearRampToValueAtTime(harmonicLevel, noteStart + attackRelease);
+        gain.gain.setValueAtTime(harmonicLevel, noteEnd - attackRelease);
+        gain.gain.linearRampToValueAtTime(0, noteEnd);
+        oscillator.connect(gain);
+        gain.connect(melodyMasterGain);
+        oscillator.addEventListener("ended", () => {
+          oscillator.disconnect();
+          gain.disconnect();
+          melodyVoices = melodyVoices.filter((activeVoice) => activeVoice !== voice);
+        }, { once: true });
+        melodyVoices.push(voice);
+        oscillator.start(noteStart);
+        oscillator.stop(noteEnd);
+      });
+    });
+
+    melodyPlaying = true;
+    melodyPlayStopButton.textContent = "Stop";
+    melodyPlayStopButton.classList.add("is-playing");
+    melodyPlayStopButton.setAttribute("aria-pressed", "true");
+    const playbackDuration = startTime - audioContext.currentTime + notes.length * noteDuration;
+    melodyFinishTimer = setTimeout(completeMelodyCycle, (playbackDuration + 0.05) * 1000);
+  } catch (error) {
+    resetMelodyPlayback(true);
+    throw error;
+  }
+}
 
 function updateFrequency(value) {
   const frequency = Number(value);
@@ -304,6 +485,36 @@ volumeSlider.addEventListener("input", () => {
 
   if (masterGain) {
     masterGain.gain.setTargetAtTime(volume, audioContext.currentTime, 0.01);
+  }
+});
+
+melodyPlayStopButton.addEventListener("click", async () => {
+  if (melodyPlaying) {
+    resetMelodyPlayback(true);
+    return;
+  }
+
+  melodyPlayStopButton.disabled = true;
+  melodyStatus.textContent = "";
+  try {
+    await startMelodyPlayback();
+  } catch (error) {
+    melodyStatus.textContent = `Unable to start melody playback: ${error.message}`;
+    console.error("Unable to start melody playback.", error);
+  } finally {
+    melodyPlayStopButton.disabled = false;
+  }
+});
+
+melodyBpmSlider.addEventListener("input", () => updateMelodyTempo(melodyBpmSlider.value));
+melodyBpmNumber.addEventListener("input", () => updateMelodyTempo(melodyBpmNumber.value));
+
+melodyVolumeSlider.addEventListener("input", () => {
+  const volume = Number(melodyVolumeSlider.value);
+  melodyVolumeOutput.value = volume.toFixed(2);
+
+  if (melodyMasterGain) {
+    melodyMasterGain.gain.setTargetAtTime(volume, audioContext.currentTime, 0.01);
   }
 });
 
