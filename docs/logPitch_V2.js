@@ -1,0 +1,42 @@
+const span = document.getElementById('my-span');
+const pitchLog = [];
+let startTime = null;
+
+function recordPitch() {
+  const now = performance.now();
+  
+  // Set the baseline timestamp on the very first recorded value
+  if (startTime === null) {
+    startTime = now;
+  }
+
+  const elapsedMs = Math.round(now - startTime);
+  const pitch = span.textContent.trim();
+
+  pitchLog.push({ elapsedMs, pitch });
+}
+
+// Start observing
+const observer = new MutationObserver(recordPitch);
+observer.observe(span, { childList: true });
+
+// Function to stop and download as CSV
+function savePitchCSV(filename = 'pitches.csv') {
+  observer.disconnect(); // Optional: stops recording when you export
+
+  // 1. Create CSV header and rows (wrapping pitch in quotes handles commas safely)
+  const header = 'Elapsed_ms,Pitch';
+  const rows = pitchLog.map(entry => `${entry.elapsedMs},"${entry.pitch.replace(/"/g, '""')}"`);
+  const csvContent = [header, ...rows].join('\n');
+
+  // 2. Trigger download
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
