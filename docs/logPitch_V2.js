@@ -1,4 +1,7 @@
-const span = document.getElementById('my-span');
+// log the pitch variations displayed by onlinemictest.com pitch detector
+// https://www.onlinemictest.com/tuners/pitch-detector/
+
+const myspan = document.getElementById('freq');
 const pitchLog = [];
 let startTime = null;
 
@@ -11,14 +14,14 @@ function recordPitch() {
   }
 
   const elapsedMs = Math.round(now - startTime);
-  const pitch = span.textContent.trim();
+  const pitch = myspan.textContent.trim();
 
   pitchLog.push({ elapsedMs, pitch });
 }
 
 // Start observing
 const observer = new MutationObserver(recordPitch);
-observer.observe(span, { childList: true });
+observer.observe(myspan, { childList: true });
 
 // Function to stop and download as CSV
 function savePitchCSV(filename = 'pitches.csv') {
