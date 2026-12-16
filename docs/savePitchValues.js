@@ -1,3 +1,6 @@
+// log the pitch variations displayed by onlinemictest.com pitch detector
+// https://www.onlinemictest.com/tuners/pitch-detector/
+
 const pitchLog=[];
 // 1. Select the target span element
 //const targetSpan = document.getElementById('my-span');
