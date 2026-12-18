@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pitch Error Meter</title>
+    <link rel="stylesheet" href="pitchError.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="app__header">
+        <div>
+          <p class="eyebrow">Live microphone experiment</p>
+          <h1>Pitch Error Meter</h1>
+        </div>
+        <button id="micButton" class="button" type="button">Start microphone</button>
+      </header>
+
+      <p id="status" class="status" role="status" aria-live="polite">
+        Microphone is off.
+      </p>
+
+      <section class="controls" aria-labelledby="target-heading">
+        <h2 id="target-heading">Target note</h2>
+
+        <label>
+          Note
+          <select id="noteSelect">
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E" selected>E</option>
+            <option value="F">F</option>
+          </select>
+        </label>
+
+        <label>
+          Octave
+          <select id="octaveSelect">
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+
+        <fieldset class="accidentals">
+          <legend>Accidental</legend>
+          <label>
+            <input id="sharpCheck" type="checkbox">
+            Sharp
+          </label>
+          <label>
+            <input id="flatCheck" type="checkbox">
+            Flat
+          </label>
+          <span class="natural-label">Neither = natural</span>
+        </fieldset>
+      </section>
+
+      <section class="readout" aria-labelledby="error-heading">
+        <div>
+          <p class="readout__label">Selected target</p>
+          <p id="targetName" class="target-name">E4 natural</p>
+          <p id="targetFrequency" class="target-frequency">329.63 Hz</p>
+        </div>
+
+        <div class="error-readout">
+          <p id="error-heading" class="readout__label">Pitch error</p>
+          <output id="errorValue" class="error-value" for="noteSelect octaveSelect sharpCheck flatCheck">
+            — cents
+          </output>
+        </div>
+
+        <div
+          id="errorMeter"
+          class="meter"
+          role="meter"
+          aria-label="Pitch error in cents"
+          aria-valuemin="-100"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="meter__scale">
+            <span>-100</span>
+            <span>0</span>
+            <span>+100</span>
+          </div>
+          <div class="meter__track">
+            <div class="meter__zero"></div>
+            <div id="meterIndicator" class="meter__indicator" hidden></div>
+          </div>
+          <p class="meter__caption">Flat ← &nbsp; cents &nbsp; → Sharp</p>
+        </div>
+      </section>
+
+      <section class="scopes" aria-labelledby="scope-heading">
+        <div class="scope-heading-row">
+          <div>
+            <p class="eyebrow">Live oscilloscope</p>
+            <h2 id="scope-heading">Microphone and target</h2>
+          </div>
+          <div class="legend" aria-label="Scope legend">
+            <span><i class="legend__mic"></i>Microphone</span>
+            <span><i class="legend__target"></i>Target</span>
+          </div>
+        </div>
+
+        <div class="scope-grid">
+          <div class="scope scope--time">
+            <canvas id="timeScope" aria-label="Y-t oscilloscope showing microphone input and target note"></canvas>
+            <p class="scope__caption">Y–t scope · three target cycles</p>
+          </div>
+
+          <div class="scope scope--lissajous">
+            <canvas id="lissajousScope" aria-label="Lissajous oscilloscope comparing microphone input with target note"></canvas>
+            <p class="scope__caption">Y–target · Lissajous</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tau-panel" aria-labelledby="tau-heading">
+        <div class="tau-panel__header">
+          <div>
+            <p class="eyebrow">Educational detail</p>
+            <h2 id="tau-heading">Under the Hood</h2>
+            <p class="tau-panel__subtitle">Tau delay, product, and YIN</p>
+          </div>
+          <output id="tauValue" class="tau-value" for="tauSlider">134 samples</output>
+        </div>
+
+        <label class="tau-control" for="tauSlider">
+          <span>Delay τ</span>
+          <input id="tauSlider" type="range" min="1" max="960" value="134" step="1">
+          <span id="tauDetail" class="tau-detail">2.78 ms · 359.3 Hz</span>
+        </label>
+
+        <div class="scope scope--product">
+          <canvas
+            id="productScope"
+            aria-label="Product waveform x of n multiplied by x of n minus tau"
+          ></canvas>
+          <p id="productCaption" class="scope__caption">
+            x[n] × x[n−τ] · R(τ) = 0.000 · mean = 0.0000
+          </p>
+        </div>
+
+        <div class="scope scope--yin">
+          <canvas
+            id="yinScope"
+            aria-label="YIN cumulative mean normalized difference function"
+          ></canvas>
+          <p id="yinCaption" class="scope__caption">
+            YIN d′(τ) · threshold = 0.16 · selected τ = —
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="pitchError.js"></script>
+  </body>
+</html>
