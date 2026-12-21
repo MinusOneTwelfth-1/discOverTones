@@ -22,3 +22,11 @@ document.title=myspan.textContent
 
   
 }
+
+const origGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+
+navigator.mediaDevices.getUserMedia = async function(constraints) {
+  const stream = await origGetUserMedia(constraints);
+  window.myMicStream = stream;
+  return stream;
+};
