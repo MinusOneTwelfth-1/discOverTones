@@ -1,6 +1,23 @@
 // log the pitch variations displayed by onlinemictest.com pitch detector
 // https://www.onlinemictest.com/tuners/pitch-detector/
 
+const origGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+
+navigator.mediaDevices.getUserMedia = async function() {
+  const stream = await origGetUserMedia({
+    audio: {
+      autoGainControl: false,
+      echoCancellation: false,
+      noiseSuppression: false
+    }
+  });
+
+  window.myMicAudio = stream;
+  console.log(stream.getAudioTracks()[0].getSettings());
+  return stream;
+
+};
+
 const myspan = document.getElementsByClassName('freq')[0];
 const pitchLog = [];
 let startTime = null;
