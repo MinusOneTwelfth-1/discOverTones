@@ -1,11 +1,12 @@
 // log the pitch variations displayed by onlinemictest.com pitch detector
 // https://www.onlinemictest.com/tuners/pitch-detector/
 
-const myspan = document.getElementById('freq');
+const myspan = document.getElementsByClassName('freq')[0];
 const pitchLog = [];
 let startTime = null;
 
 function recordPitch() {
+  
   const now = performance.now();
   
   // Set the baseline timestamp on the very first recorded value
@@ -15,8 +16,10 @@ function recordPitch() {
 
   const elapsedMs = Math.round(now - startTime);
   const pitch = myspan.textContent.trim();
-
+  document.title=""+pitch
+  if(1.0*pitch > 200 && 1.0*pitch < 400){
   pitchLog.push({ elapsedMs, pitch });
+  }
 }
 
 // Start observing
