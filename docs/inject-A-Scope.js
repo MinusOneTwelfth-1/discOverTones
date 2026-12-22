@@ -1,5 +1,6 @@
 // Inject an oscilloscope into a div in the Pitch Meter at https://www.onlinemictest.com/tuners/pitch-detector/
 window.scopeDiv=document.getElementsByClassName("breadcrumbs")[0]
+let YGain = 1.5;
 
 function attachScope(targetDiv, stream = window.myMicAudio) {
   if (!targetDiv) {
@@ -81,7 +82,7 @@ function attachScope(targetDiv, stream = window.myMicAudio) {
     const midY = canvas.height / 2;
     for (let i = 0; i < samples.length; i++) {
       const x = (i / samples.length) * canvas.width;
-      const y = midY - samples[i] * midY;
+      const y = midY - samples[i] * midY * YGain;
       i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
     }
     g.stroke();
