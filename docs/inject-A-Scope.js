@@ -1,4 +1,4 @@
-// Inject an oscilloscope into a div in Pitch Meter
+// Inject an oscilloscope into a div in the Pitch Meter at https://www.onlinemictest.com/tuners/pitch-detector/
 window.scopeDiv=document.getElementsByClassName("breadcrumbs")[0]
 
 function attachScope(targetDiv, stream = window.myMicAudio) {
