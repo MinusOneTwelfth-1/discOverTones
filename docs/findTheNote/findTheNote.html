@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find the Note</title>
+  <link rel="stylesheet" href="findTheNote.css">
+  <script src="findTheNote.js" defer></script>
+</head>
+<body>
+  <main class="note-card">
+    <p class="eyebrow">MUSIC PRACTICE</p>
+    <h1>Find the note</h1>
+    <p class="intro">Choose a root (Sa) and target note, then tune the tone to match.</p>
+
+    <section class="note-group" aria-labelledby="root-heading">
+      <h2 id="root-heading">Root note (Sa)</h2>
+      <div class="controls">
+        <div class="field note-field">
+          <span>Root note</span>
+          <div class="note-select-row">
+            <label class="just-toggle" for="just-tuning" title="Use a 5-limit just-intonation scale with the root as Sa">
+              <input id="just-tuning" type="checkbox">
+              <span>Just</span>
+            </label>
+            <select id="root-note" name="root-note" aria-label="Root note">
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E" selected>E</option>
+              <option value="F">F</option>
+              <option value="G">G</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Root octave</span>
+          <select id="root-octave" name="root-octave">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </label>
+
+        <div class="field">
+          <span>Root sharp</span>
+          <label class="check-option">
+            <input id="root-sharp" name="root-sharp" type="checkbox" aria-label="Root sharp (#)">
+            <span>#</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <span>Root flat</span>
+          <label class="check-option">
+            <input id="root-flat" name="root-flat" type="checkbox" aria-label="Root flat (b)">
+            <span>b</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="note-group" aria-labelledby="target-heading">
+      <h2 id="target-heading">Target note</h2>
+      <div class="controls target-controls">
+        <label class="field">
+          <span>Swara / Nashville number</span>
+          <select id="target-degree" name="target-degree" aria-label="Target swara and Nashville number">
+            <option value="0" selected>Sa / 1</option>
+            <option value="1">Komal Re / b2</option>
+            <option value="2">Re / 2</option>
+            <option value="3">Komal Ga / b3</option>
+            <option value="4">Ga / 3</option>
+            <option value="5">Ma / 4</option>
+            <option value="6">Tivra Ma / #4</option>
+            <option value="7">Pa / 5</option>
+            <option value="8">Komal Dha / b6</option>
+            <option value="9">Dha / 6</option>
+            <option value="10">Komal Ni / b7</option>
+            <option value="11">Ni / 7</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Octave from Sa</span>
+          <select id="target-octave" name="target-octave" aria-label="Target octave relative to root Sa">
+            <option value="0" selected>0</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <div class="pitch-controls">
+      <label class="marker-toggle">
+        <input id="show-markers" type="checkbox" checked>
+        <span>Show target markers</span>
+      </label>
+      <label class="marker-toggle random-walk-toggle">
+        <input id="random-walk" type="checkbox">
+        <span>Filtered random walk</span>
+        <output id="random-walk-offset">0 cents</output>
+      </label>
+
+      <div class="slider-field">
+        <div class="slider-heading">Coarse pitch <output id="coarse-value">E4</output></div>
+        <div class="slider-line">
+          <label class="auto-toggle" for="auto-coarse">
+            <input id="auto-coarse" type="checkbox">
+            <span>Auto</span>
+          </label>
+          <div class="range-control">
+            <div class="range-wrap">
+              <input id="coarse-pitch" type="range" min="36" max="95" step="1" value="64" aria-label="Coarse pitch, C2 to B6">
+              <span id="coarse-marker" class="target-marker" aria-hidden="true"></span>
+            </div>
+            <span class="range-ends"><span>C2</span><span>B6</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider-field">
+        <div class="slider-heading">Fine pitch <output id="fine-value">0 cents</output></div>
+        <div class="slider-line">
+          <label class="auto-toggle" for="auto-fine">
+            <input id="auto-fine" type="checkbox">
+            <span>Auto</span>
+          </label>
+          <div class="range-control">
+            <div class="range-wrap">
+              <input id="fine-pitch" type="range" min="-200" max="200" step="1" value="0" aria-label="Fine pitch, minus 200 to plus 200 cents">
+              <span class="target-marker fine-marker" style="--target-position: 50%" aria-hidden="true"></span>
+            </div>
+            <span class="range-ends"><span>-200 cents</span><span>+200 cents</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="audio-control">
+      <button id="play-tone" type="button" aria-pressed="false">Play tone</button>
+      <p id="audio-status" role="status" aria-live="polite">Adjust the tone to match your reference note.</p>
+    </div>
+
+    <p class="selection-label">Target note</p>
+    <div class="target-summary">
+      <output id="selected-note" class="selected-note" aria-live="polite">Sa / 1 (0)</output>
+      <output id="pitch-error" class="pitch-error" aria-label="Pitch difference from target">0 cents</output>
+    </div>
+
+    <div class="volume-control">
+      <div class="slider-heading">
+        <label for="volume">Volume</label>
+        <output id="volume-value">12%</output>
+      </div>
+      <input id="volume" type="range" min="0" max="100" step="1" value="12" aria-label="Volume">
+    </div>
+  </main>
+</body>
+</html>
