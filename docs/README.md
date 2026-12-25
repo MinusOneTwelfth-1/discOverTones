@@ -18,3 +18,5 @@ Happy discOvering!
 <https://minusonetwelfth-1.github.io/discOverTones/discOverTones.html>
 
 Pitch Error Meter : <https://minusonetwelfth-1.github.io/discOverTones/pitchError/pitchError.html>
+
+Seek the Note: <https://minusonetwelfth-1.github.io/discOverTones/findTheNote/findTheNote.html>
